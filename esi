@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¿Qué sabemos de ESI?</title>
+  <style>
+    :root{
+      --bg:#f6fbff; --card:#ffffff; --accent:#0b7a78; --good:#138a51; --bad:#c92a2a; --muted:#3b5a66;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#eef6fa);color:#052b35}
+    .container{max-width:1000px;margin:20px auto;padding:18px}
+    header{display:flex;gap:12px;align-items:center}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#0b7a78,#3aa6a0);display:flex;align-items:center;justify-content:center;color:white;font-weight:900}
+    h1{margin:0;font-size:1.4rem}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-top:14px}
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 8px 20px rgba(4,20,30,.06)}
+    .question{border:1px solid #e6f2f6;border-radius:10px;padding:12px;margin-bottom:10px}
+    .qtext{font-weight:700;color:#053038}
+    .controls{display:flex;gap:8px;margin-top:10px}
+    button.opt{flex:1;padding:9px 10px;border-radius:8px;border:0;font-weight:800;cursor:pointer}
+    .true{background:#eaf8f5;color:var(--accent);border:1px solid rgba(11,122,120,.07)}
+    .false{background:#fff6f6;color:var(--bad);border:1px solid rgba(201,42,42,.06)}
+    .feedback{margin-top:10px;padding:10px;border-radius:8px;display:none;font-weight:800}
+    .feedback.show{display:block}
+    .feedback.correct{background:rgba(19,138,81,.08);border:1px solid rgba(19,138,81,.12);color:var(--good)}
+    .feedback.incorrect{background:rgba(201,42,42,.06);border:1px solid rgba(201,42,42,.10);color:var(--bad)}
+    .explain{margin-top:8px;color:var(--muted);font-weight:700}
+    .sidebar .title{font-weight:900;margin-bottom:8px}
+    .numbers li{margin-bottom:6px}
+    .chips{display:flex;gap:8px;margin-top:8px}
+    .chip{background:#f1fbfa;padding:6px 8px;border-radius:8px;font-weight:800}
+    .controls button:disabled{opacity:.6;cursor:not-allowed}
+    .footer-note{margin-top:12px;color:var(--muted);font-size:.95rem}
+    @media (max-width:900px){.layout{grid-template-columns:1fr} .sidebar{order:2}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">ESI</div>
+      <div>
+        <h1>¿Qué sabemos de ESI?</h1>
+        <p class="lead">Juego didáctico Verdadero / Falso — pensado para estudiantes de 15 años. Al elegir, verás la respuesta correcta y una breve explicación.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- preguntas -->
+      <main class="card" id="mainCard">
+        <div id="questions"></div>
+
+        <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+          <button id="resetBtn" style="background:var(--accent);color:white;border:0;padding:9px 12px;border-radius:8px;font-weight:900;cursor:pointer">Reiniciar</button>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <div class="chip">Contestadas: <span id="answered">0</span>/<span id="total">0</span></div>
+            <div class="chip">Puntaje: <span id="score">0</span></div>
+          </div>
+        </div>
+
+        <div class="footer-note">Sugerencia: usalo como disparador de debate — pedí a estudiantes que expliquen su elección antes de mostrar la respuesta.</div>
+      </main>
+
+      <!-- sidebar información -->
+      <aside class="card sidebar">
+        <div class="title">Números y datos útiles</div>
+        <ul class="numbers">
+          <li><strong>911</strong>: emergencias (verificar horarios locales si corresponde).</li>
+          <li><strong>144</strong>: atención a mujeres y personas LGBTI+ en situación de violencia (24 h).</li>
+          <li><strong>137</strong>: atención a víctimas de violencia familiar y sexual.</li>
+          <li><strong>WhatsApp</strong> 11-3133-1000 / <strong>mail</strong> vicontravio@jus.gov.ar — atención 24/365.</li>
+          <li><strong>102</strong>: línea para niñas, niños y adolescentes (gratuita y confidencial).</li>
+        </ul>
+
+        <hr style="margin:10px 0">
+
+        <div style="font-weight:800;margin-bottom:6px">Breves aclaraciones</div>
+        <div style="color:var(--muted);font-weight:700;line-height:1.3">
+          <p><strong>Métodos hormonales</strong> (píldora, parche, inyección, anillo): muy eficaces contra el embarazo, <em>no</em> protegen contra ITS.</p>
+          <p><strong>Preservativo</strong>: método de barrera que protege contra embarazos y muchas ITS si se usa correctamente.</p>
+          <p><strong>VPH</strong>: ITS muy común; prevención: <strong>vacuna</strong> y uso de preservativo.</p>
+        </div>
+
+        <div style="margin-top:10px" class="legend">
+          <div style="display:flex;gap:8px;align-items:center;color:var(--muted)"><span style="width:12px;height:12px;border-radius:3px;background:var(--good);display:inline-block"></span> Respuesta correcta</div>
+          <div style="display:flex;gap:8px;align-items:center;margin-left:10px;color:var(--muted)"><span style="width:12px;height:12px;border-radius:3px;background:var(--bad);display:inline-block"></span> Respuesta incorrecta</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // Lista de preguntas tomadas de tu texto.
+    const questions = [
+      {text:'La Educación Sexual Integral solo se trata de aprender sobre el cuerpo y la reproducción.', answer:false, explanation:'Falso: la ESI también aborda emociones, vínculos, derechos, género y valores.'},
+      {text:'El consentimiento se da cuando una persona acepta libremente participar en una situación.', answer:true, explanation:'Verdadero: el consentimiento debe ser libre, informado, reversible y sin presiones.'},
+      {text:'El himen puede romperse como consecuencia de actividades que no son sexuales (como la práctica de algún deporte).', answer:true, explanation:'Verdadero: el himen puede lesionarse o modificarse por actividades no sexuales; no es "prueba" de actividad sexual.'},
+      {text:'La próstata y las vesículas seminales producen el líquido seminal donde viven los espermatozoides.', answer:true, explanation:'Verdadero: contribuyen a la formación del semen que transporta a los espermatozoides.'},
+      {text:'La masturbación no es dañina y es una parte normal y saludable de la sexualidad que puede traer beneficios como la reducción del estrés, la mejora del sueño y el autoconocimiento.', answer:true, explanation:'Verdadero: es una práctica normal; si interfiere con la vida diaria puede necesitar atención.'},
+      {text:'La fecundación del óvulo ocurre en el útero.', answer:false, explanation:'Falso: la fecundación suele ocurrir en las trompas de Falopio; luego el embrión viaja e implanta en el útero.'},
+      {text:'Las relaciones sexuales tienen que ser espontáneas; planificarlas implica que se disfrutará menos.', answer:false, explanation:'Falso: planificar puede aumentar seguridad y bienestar; el disfrute no depende solo de la espontaneidad.'},
+      {text:'El virus del VIH es mucho más pequeño que los poros del preservativo y por esto puede pasar por el.', answer:false, explanation:'Falso: aunque el VIH es microscópico, los preservativos evitan el intercambio de fluidos y reducen eficazmente la transmisión.'},
+      {text:'La orina se expulsa por el orificio vaginal.', answer:false, explanation:'Falso: la orina sale por la uretra; el orificio vaginal es distinto.'},
+      {text:'Los cambios que se dan en la pubertad afectan sólo a los aspectos físicos.', answer:false, explanation:'Falso: la pubertad afecta el cuerpo, las emociones, el pensamiento y los vínculos sociales.'},
+      {text:'No hay posibilidad de embarazo si se tienen relaciones sexuales cuando se está menstruando.', answer:false, explanation:'Falso: aunque la probabilidad puede ser menor, existe posibilidad según el ciclo menstrual.'},
+      {text:'No hay posibilidad de embarazo si se retira el pene de la vagina antes de la eyaculación.', answer:false, explanation:'Falso: el método de retiro es menos confiable; puede haber líquido preeyaculatorio con espermatozoides.'},
+      {text:'Los espermatozoides viven dos horas fuera del cuerpo.', answer:false, explanation:'Falso: su supervivencia varía; fuera del cuerpo suelen sobrevivir pocas horas, pero en el tracto reproductor femenino pueden vivir varios días.'},
+      {text:'La primera menstruación se llama menarca.', answer:true, explanation:'Verdadero: la primera menstruación se denomina menarca.'},
+      {text:'Clamidia: Infección bacteriana que puede ser asintomática, pero en caso de presentar síntomas, estos pueden incluir dolor al orinar, secreción genital y dolor en el abdomen o la zona pélvica.', answer:true, explanation:'Verdadero: la clamidia es una ITS bacteriana tratable con antibióticos; puede ser asintomática.'},
+      {text:'El tamaño del pene se relaciona con la virilidad y el placer.', answer:false, explanation:'Falso: el tamaño no determina la virilidad ni garantiza más placer; la sexualidad es compleja.'},
+      {text:'Las mujeres tienen menos deseo sexual que los varones', answer:false, explanation:'Falso: el deseo sexual es variable y depende de factores biológicos, psicológicos y sociales.'},
+      {text:'Las relaciones sexuales son una prueba de amor para el novio o la novia; por lo tanto, se está obligada u obligado a dársela.', answer:false, explanation:'Falso: nadie está obligado a tener relaciones sexuales; el consentimiento es imprescindible.'},
+      {text:'La vulva está conformada por los genitales externos de las mujeres.', answer:true, explanation:'Verdadero: la vulva incluye los genitales externos (labios mayores y menores, clítoris, introito, etc.).'},
+      {text:'ESI promueve el respeto, la igualdad y la toma de decisiones responsables sobre el cuerpo y los vínculos.', answer:true, explanation:'Verdadero: esos son ejes centrales de la ESI.'},
+      {text:'Solo los adultos deben conocer sobre métodos anticonceptivos.', answer:false, explanation:'Falso: adolescentes también tienen derecho a información adecuada para cuidar su salud.'},
+      {text:'El Virus del Papiloma Humano (VPH) es la infección de transmisión sexual (ITS) más común; se transmite por contacto piel a piel; la prevención incluye vacunación y preservativo.', answer:true, explanation:'Verdadero: el VPH es muy frecuente; la vacuna y el preservativo ayudan a prevenirlo.'},
+      {text:'Si alguien no dice “no”, significa que está de acuerdo.', answer:false, explanation:'Falso: el silencio no es consentimiento; debe haber un "sí" claro y libre.'},
+      {text:'El preservativo es el único método que previene embarazos y también infecciones de transmisión sexual (ITS).', answer:true, explanation:'Verdadero (entre los métodos de uso común): el preservativo es el método de barrera que protege tanto contra embarazos como ante muchas ITS si se usa correctamente.'},
+      {text:'La igualdad de género implica que varones y mujeres tengan las mismas oportunidades.', answer:true, explanation:'Verdadero: igualdad significa acceso equitativo a derechos y oportunidades.'},
+      {text:'Las emociones no influyen en las decisiones sobre las relaciones afectivas.', answer:false, explanation:'Falso: las emociones influyen en las decisiones y comportamientos en las relaciones.'},
+      {text:'Los métodos anticonceptivos se deben usar solo cuando hay riesgo de embarazo.', answer:false, explanation:'Falso: además de prevenir embarazos, algunos métodos (como el preservativo) protegen contra ITS; informarse es clave.'},
+      {text:'El derecho a decidir sobre el propio cuerpo forma parte de los derechos sexuales y reproductivos.', answer:true, explanation:'Verdadero: la autonomía corporal es un eje central de estos derechos.'},
+      {text:'Métodos hormonales (píldoras, parches, inyecciones, anillos): son muy eficaces para prevenir el embarazo, pero no ofrecen protección contra las ITS.', answer:true, explanation:'Verdadero: protegen frente al embarazo pero no contra ITS.'}
+    ];
+
+    // elementos UI
+    const qContainer = document.getElementById('questions');
+    const answeredEl = document.getElementById('answered');
+    const totalEl = document.getElementById('total');
+    const scoreEl = document.getElementById('score');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let answered = 0, score = 0;
+    totalEl.textContent = questions.length;
+
+    function render(){
+      qContainer.innerHTML = '';
+      questions.forEach((q, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'question';
+        wrap.id = 'q-'+i;
+
+        const qtext = document.createElement('div');
+        qtext.className = 'qtext';
+        qtext.textContent = (i+1)+'. ' + q.text;
+        wrap.appendChild(qtext);
+
+        const controls = document.createElement('div');
+        controls.className = 'controls';
+
+        const btnTrue = document.createElement('button');
+        btnTrue.className = 'opt true';
+        btnTrue.textContent = 'Verdadero';
+        btnTrue.onclick = () => handle(i, true);
+
+        const btnFalse = document.createElement('button');
+        btnFalse.className = 'opt false';
+        btnFalse.textContent = 'Falso';
+        btnFalse.onclick = () => handle(i, false);
+
+        controls.appendChild(btnTrue);
+        controls.appendChild(btnFalse);
+        wrap.appendChild(controls);
+
+        const fb = document.createElement('div');
+        fb.className = 'feedback';
+        fb.id = 'fb-'+i;
+        wrap.appendChild(fb);
+
+        const ex = document.createElement('div');
+        ex.className = 'explain';
+        ex.id = 'ex-'+i;
+        wrap.appendChild(ex);
+
+        qContainer.appendChild(wrap);
+      });
+    }
+
+    function handle(index, chosen){
+      const q = questions[index];
+      if (q._done) return;
+      q._done = true;
+      answered++;
+      answeredEl.textContent = answered;
+
+      const fb = document.getElementById('fb-'+index);
+      const ex = document.getElementById('ex-'+index);
+      const wrap = document.getElementById('q-'+index);
+
+      if (chosen === q.answer){
+        fb.className = 'feedback show correct';
+        fb.textContent = 'Correcto ✅';
+        score++;
+        scoreEl.textContent = score;
+        wrap.style.border = '2px solid rgba(19,138,81,.10)';
+      } else {
+        fb.className = 'feedback show incorrect';
+        fb.textContent = 'Incorrecto ❌';
+        wrap.style.border = '2px solid rgba(201,42,42,.06)';
+      }
+
+      const corr = q.answer ? 'Verdadero.' : 'Falso.';
+      ex.textContent = 'Respuesta correcta: ' + corr + ' ' + (q.explanation || '');
+
+      // desactivar botones
+      const btns = wrap.querySelectorAll('button');
+      btns.forEach(b => b.disabled = true);
+    }
+
+    resetBtn.addEventListener('click', () => {
+      questions.forEach(q => delete q._done);
+      answered = 0; score = 0;
+      answeredEl.textContent = answered;
+      scoreEl.textContent = score;
+      render();
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    // render inicial
+    render();
+  </script>
+</body>
+</html>
